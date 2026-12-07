@@ -1,0 +1,15 @@
+KisanVision360+ - Finance Module Fixes
+
+Changes in this updated project:
+1. Replaced templates/profit.html, which previously contained the My Profile page, with a real Farm Profit Analysis page.
+2. Fixed the Add Expense page data handling. The database connection uses RealDictCursor, while the expense template expects positional row values. The route now normalizes database rows into the expected (date, description, amount, category, id) format.
+3. Added Category and Expense Date inputs to the Add Expense form. The route already accepts and stores these values.
+
+How to verify:
+1. Start the Flask application with the same environment/database configuration used by the original project.
+2. Sign in with a farmer account.
+3. Open Finance > Add Expense, enter a description and amount, choose a category/date, and submit.
+4. Confirm the saved transaction appears in the Expense History and Finance Dashboard.
+5. Open Finance > Profit Analysis and confirm the income, expense, net profit, monthly and category summaries render.
+
+Note: The project still requires its original DATABASE_URL / Supabase configuration and installed Python requirements. The code and Jinja templates were syntax-checked, but a live database transaction could not be verified in this environment.

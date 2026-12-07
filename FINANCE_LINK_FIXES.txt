@@ -1,0 +1,19 @@
+KisanVision360+ Finance Route Fixes
+===================================
+
+The following Flask routes are present in routes/finance.py:
+- GET/POST /finance/add-income (also /finance/income)
+- GET/POST /finance/add-expense (also /finance/expense)
+- GET /finance/profit
+- GET/POST /finance/calculator
+
+The Farm Calculator form previously submitted field names that did not match
+those read by the Flask route. The route now accepts the names used by the
+current HTML form (land, seed, fertilizer, labour, irrigation, pesticide,
+other, yield_per_acre, selling_price), validates non-negative inputs, and
+calculates total yield as yield-per-acre multiplied by land area. It also
+provides the result keys consumed by calculator.html (expense, income, profit).
+
+Run the project using the existing Windows/VS Code instructions and configure
+DATABASE_URL and other required environment variables in .env. These routes
+require an authenticated farmer session and a working PostgreSQL database.

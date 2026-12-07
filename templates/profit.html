@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}KisanVision360+ | Profit Analysis{% endblock %}
+{% block page_title %}Farm Profit Analysis{% endblock %}
+{% block page_subtitle %}Understand your farm income, expenses and net profit{% endblock %}
+
+{% block content %}
+<style>
+.profit-page{max-width:1200px;margin:0 auto;padding:12px 4px 32px;color:var(--text-color,#203027)}
+.profit-hero{padding:26px;border-radius:20px;background:linear-gradient(120deg,#14532d,#23834b);color:#fff;margin-bottom:22px}
+.profit-hero h2{font-size:clamp(22px,3vw,30px);margin:0 0 8px}.profit-hero p{margin:0;opacity:.9;line-height:1.6}
+.profit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0 24px}
+.profit-card,.profit-panel{background:var(--card-bg,#fff);border:1px solid var(--border-color,#e5e7eb);border-radius:16px;padding:20px;box-shadow:0 5px 18px rgba(0,0,0,.04)}
+.profit-card small{display:block;color:var(--muted-color,#6b7280);font-weight:600;margin-bottom:10px}.profit-card strong{font-size:clamp(22px,3vw,29px);font-weight:800}.profit-card.income strong{color:#16834a}.profit-card.expense strong{color:#d97706}.profit-card.net strong{color:{% if net_profit >= 0 %}#16834a{% else %}#dc2626{% endif %}}
+.profit-panels{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;margin-bottom:20px}.profit-panel h3{margin:0 0 15px;font-size:18px}.profit-table{width:100%;border-collapse:collapse}.profit-table th,.profit-table td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--border-color,#e5e7eb);font-size:14px}.profit-table th{color:var(--muted-color,#6b7280);font-size:12px;text-transform:uppercase}.positive{color:#16834a;font-weight:700}.negative{color:#dc2626;font-weight:700}.category-list{display:grid;gap:12px}.category-row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--border-color,#e5e7eb)}.empty-state{padding:18px;border-radius:12px;background:var(--surface-color,#f8fafc);color:var(--muted-color,#64748b);line-height:1.6}.profit-actions{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}.profit-link{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:10px;background:#16834a;color:#fff;text-decoration:none;font-weight:700}.profit-link.secondary{background:#eef5ef;color:#17643a}
+@media(max-width:800px){.profit-grid{grid-template-columns:1fr}.profit-panels{grid-template-columns:1fr}.profit-panel{overflow-x:auto}}
+</style>
+
+<main class="profit-page">
+  <section class="profit-hero">
+    <h2><i class="fa-solid fa-chart-line"></i> Farm Profit Overview</h2>
+    <p>Track the money earned from farming, the costs you recorded and the resulting net profit. These figures are calculated from your saved finance records.</p>
+  </section>
+
+  <section class="profit-grid">
+    <article class="profit-card income"><small><i class="fa-solid fa-arrow-trend-up"></i> Total Income</small><strong>₹ {{ "%.2f"|format(total_income|float) }}</strong></article>
+    <article class="profit-card expense"><small><i class="fa-solid fa-arrow-trend-down"></i> Total Expenses</small><strong>₹ {{ "%.2f"|format(total_expense|float) }}</strong></article>
+    <article class="profit-card net"><small><i class="fa-solid fa-scale-balanced"></i> Net Profit / Loss</small><strong>₹ {{ "%.2f"|format(net_profit|float) }}</strong></article>
+  </section>
+
+  <section class="profit-panels">
+    <article class="profit-panel">
+      <h3><i class="fa-regular fa-calendar"></i> Monthly Performance</h3>
+      {% if monthly_data %}
+      <table class="profit-table">
+        <thead><tr><th>Month</th><th>Income</th><th>Expenses</th><th>Profit</th></tr></thead>
+        <tbody>
+        {% for row in monthly_data %}
+          {% if row is mapping %}
+            {% set month = row.get('month') %}{% set inc = row.get('income', 0) %}{% set exp = row.get('expenses', 0) %}{% set prof = row.get('profit', 0) %}
+          {% else %}
+            {% set month = row[0] %}{% set inc = row[1] %}{% set exp = row[2] %}{% set prof = row[3] %}
+          {% endif %}
+          <tr><td>{{ month }}</td><td>₹{{ "%.2f"|format(inc|float) }}</td><td>₹{{ "%.2f"|format(exp|float) }}</td><td class="{{ 'positive' if prof|float >= 0 else 'negative' }}">₹{{ "%.2f"|format(prof|float) }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<div class="empty-state">No monthly records are available yet. Add income or expenses to build your monthly analysis.</div>{% endif %}
+    </article>
+
+    <article class="profit-panel">
+      <h3><i class="fa-solid fa-circle-arrow-up"></i> Income by Category</h3>
+      {% if income_categories %}<div class="category-list">
+        {% for row in income_categories %}
+          {% if row is mapping %}{% set cat=row.get('category','Other') %}{% set total=row.get('total',0) %}{% else %}{% set cat=row[0] %}{% set total=row[1] %}{% endif %}
+          <div class="category-row"><span>{{ cat or 'Other' }}</span><strong class="positive">₹{{ "%.2f"|format(total|float) }}</strong></div>
+        {% endfor %}
+      </div>{% else %}<div class="empty-state">No income categories recorded yet.</div>{% endif %}
+    </article>
+  </section>
+
+  <section class="profit-panel">
+    <h3><i class="fa-solid fa-circle-arrow-down"></i> Expenses by Category</h3>
+    {% if expense_categories %}<div class="category-list">
+      {% for row in expense_categories %}
+        {% if row is mapping %}{% set cat=row.get('category','Other') %}{% set total=row.get('total',0) %}{% else %}{% set cat=row[0] %}{% set total=row[1] %}{% endif %}
+        <div class="category-row"><span>{{ cat or 'Other' }}</span><strong class="negative">₹{{ "%.2f"|format(total|float) }}</strong></div>
+      {% endfor %}
+    </div>{% else %}<div class="empty-state">No expense categories recorded yet.</div>{% endif %}
+  </section>
+
+  <div class="profit-actions">
+    <a class="profit-link" href="{{ url_for('finance.finance') }}"><i class="fa-solid fa-arrow-left"></i> Finance Dashboard</a>
+    <a class="profit-link secondary" href="{{ url_for('finance.add_income') }}"><i class="fa-solid fa-plus"></i> Add Income</a>
+    <a class="profit-link secondary" href="{{ url_for('finance.add_expense') }}"><i class="fa-solid fa-minus"></i> Add Expense</a>
+  </div>
+</main>
+{% endblock %}

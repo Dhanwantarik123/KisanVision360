@@ -1,0 +1,29 @@
+
+# Local secrets and credentials
+.env
+.env.*
+!.env.example
+firebase-service-account*.json
+google-services.json
+
+# Python environment and cache
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Unwanted DVD folders and backup files
+z2/
+DVD/
+z.zip
+z2.zip
+
+node_modules/
+
+dataset_clean/
+dataset_filtered/
+
+# Local caches, crash logs and backup databases
+KerasCache/
+hs_err_pid*.log
+instance/*backup*.db

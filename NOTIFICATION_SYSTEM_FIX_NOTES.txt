@@ -1,0 +1,21 @@
+KisanVision360 Notification System Fix Notes
+============================================
+
+Root cause found in the supplied ZIP:
+- The notification template calls notifications.mark_one_read, but the route
+  was missing. With unread cards, url_for() could fail during page rendering;
+  the broad page exception handler then returned an empty notification list.
+- The template uses GET links for mark-all-read and delete, but their API routes
+  accepted only POST/PUT and DELETE respectively.
+
+Changes:
+- Added the missing authenticated mark-one-read page endpoint.
+- Added GET compatibility for the mark-all-read template link.
+- Added GET compatibility for the delete link while retaining DELETE API support.
+- Added a global authenticated unread-count refresh script (30-second interval).
+
+Deployment notes:
+- DATABASE_URL must point to the configured PostgreSQL/Supabase database.
+- Automatic alerts depend on actual weather, irrigation, disease and other
+  source events; this patch does not fabricate farming alerts.
+- Live database/provider behaviour still needs verification in your deployment.
